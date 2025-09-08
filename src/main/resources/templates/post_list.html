@@ -50,11 +50,9 @@
             color: white;
             text-decoration: none;
             border-radius: 5px;
-            text-align: right;
         }
         .create-link:hover {
             background-color: #0056b3;
-            text-decoration: none;
         }
         .delete-link {
             color: #dc3545;
@@ -65,30 +63,73 @@
             color: #c82333;
             text-decoration: underline;
         }
+        .pagination {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .pagination a, .pagination span {
+            display: inline-block;
+            margin: 0 5px;
+            padding: 6px 12px;
+            border: none;
+            background: transparent;
+        }
+        .pagination .active {
+            background: transparent;
+            color: #333;
+            font-weight: bold;
+            border: none;
+        }
     </style>
 </head>
 <body>
-    <h1>게시글 목록</h1>
-    <table>
-        <thead>
-            <tr>
-                <th>번호</th>
-                <th>제목</th>
-                <th>작성일시</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr th:each="post, status : ${postList}">
-                <td th:text="${status.count}"></td>
-                <td>
-                    <a th:href="@{/post/detail/{id}(id=${post.id})}" th:text="${post.subject}"></a>
-                </td>
-                <td th:text="${#temporals.format(post.createDate, 'yyyy-MM-dd HH:mm')}"></td>
-                <td><a th:href="@{/post/edit/{id}(id=${post.id})}">수정</a>
-                <td><a th:href="@{/post/delete/{id}(id=${post.id})}" class="delete-link" onclick="return confirm('정말 삭제하시겠습니까?')">삭제</a>
-            </tr>
-        </tbody>
-    </table>
-    <a href="/post/create" class="create-link">게시글 등록하기</a>
+<h1>게시글 목록</h1>
+<table>
+    <thead>
+    <tr>
+        <th>번호</th>
+        <th>제목</th>
+        <th>작성일시</th>
+        <th>수정</th>
+        <th>삭제</th>
+    </tr>
+    </thead>
+    <tbody>
+    <!-- Page<Post> 에서는 .content 사용 -->
+    <tr th:each="post, status : ${postPage.content}">
+        <!-- status.count 는 1부터 시작하는 순번 -->
+        <td th:text="${status.count}"></td>
+        <td>
+            <a th:href="@{/post/detail/{id}(id=${post.id})}" th:text="${post.subject}"></a>
+        </td>
+        <td th:text="${#temporals.format(post.createDate, 'yyyy-MM-dd HH:mm')}"></td>
+        <td><a th:href="@{/post/edit/{id}(id=${post.id})}">수정</a></td>
+        <td><a th:href="@{/post/delete/{id}(id=${post.id})}" class="delete-link"
+               onclick="return confirm('정말 삭제하시겠습니까?')">삭제</a></td>
+    </tr>
+    </tbody>
+</table>
+
+<!-- 페이지네이션 -->
+<div class="pagination">
+    <!-- 이전 -->
+    <a th:if="${postPage.hasPrevious()}"
+       th:href="@{/post/list(page=${postPage.number - 1}, size=${postPage.size})}">이전</a>
+
+    <!-- 번호 버튼 -->
+    <span th:each="i : ${#numbers.sequence(0, postPage.totalPages - 1)}"
+          th:classappend="${i == postPage.number} ? 'active'">
+            <a th:if="${i != postPage.number}"
+               th:href="@{/post/list(page=${i}, size=${postPage.size})}"
+               th:text="${i + 1}">1</a>
+            <span th:if="${i == postPage.number}" th:text="${i + 1}">1</span>
+        </span>
+
+    <!-- 다음 -->
+    <a th:if="${postPage.hasNext()}"
+       th:href="@{/post/list(page=${postPage.number + 1}, size=${postPage.size})}">다음</a>
+</div>
+
+<a href="/post/create" class="create-link">게시글 등록하기</a>
 </body>
 </html>

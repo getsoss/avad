@@ -6,11 +6,11 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -35,10 +35,16 @@ public class PostController {
 
     private final PostService postService;
 
+    @GetMapping("")
+    public String redirectToList() {
+        return "redirect:/post/list";
+    }
+
     @GetMapping("/list")
-    public String list(Model model) {
-        List<Post> postList = this.postService.getList();
-        model.addAttribute("postList", postList);
+    public String list(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size, Model model) {
+
+        Page<Post> postPage = postService.getAllPosts(page, size);
+        model.addAttribute("postPage", postPage);
         return "post_list";
     }
 
