@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>게시글 상세</title>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #333;
+            margin-top: 30px;
+        }
+        .post-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border: 2px solid #e0e0e0;
+        }
+        .post-date {
+            color: #666;
+            font-size: 14px;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        .comment-list {
+            list-style: none;
+            padding: 0;
+        }
+        .comment-item {
+            background-color: #f8f9fa;
+            padding: 8px;
+            margin: 6px 0;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #e0e0e0;
+        }
+        .comment-content {
+            margin-bottom: 6px;
+            color: #333;
+            font-size: 14px;
+        }
+        .comment-date {
+            color: #888;
+            font-size: 11px;
+            font-style: italic;
+        }
+        .comment-form {
+            background-color: white;
+            padding: 20px;
+            border-radius: 4px;
+            margin-top: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            height: 120px;
+            resize: vertical;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .back-link {
+            display: inline-block;
+            margin-left: 10px;
+            padding: 10px 20px;
+            background-color: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+        .back-link:hover {
+            background-color: #545b62;
+            text-decoration: none;
+        }
+        .action-buttons {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #ddd;
+        }
+        .edit-link {
+            display: inline-block;
+            margin-right: 10px;
+            padding: 8px 16px;
+            color: #007bff;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+        .edit-link:hover {
+            color: #0056b3;
+            text-decoration: underline;
+        }
+        .delete-link {
+            display: inline-block;
+            padding: 8px 16px;
+            color: #dc3545;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+        .delete-link:hover {
+            color: #c82333;
+            text-decoration: underline;
+        }
+        .comment-actions {
+            margin-top: 8px;
+            text-align: right;
+        }
+        .comment-edit-link {
+            display: inline-block;
+            margin-right: 5px;
+            padding: 4px 8px;
+            color: #007bff;
+            text-decoration: none;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+        .comment-edit-link:hover {
+            color: #0056b3;
+            text-decoration: underline;
+        }
+        .comment-delete-link {
+            display: inline-block;
+            padding: 4px 8px;
+            color: #dc3545;
+            text-decoration: none;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+        .comment-delete-link:hover {
+            color: #c82333;
+            text-decoration: underline;
+        }
+        .comment-edit-form {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+        }
+        .comment-edit-form textarea {
+            width: 100%;
+            min-height: 60px;
+            margin-bottom: 10px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            resize: vertical;
+        }
+        .comment-edit-form button {
+            margin-right: 5px;
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+        .image-preview-detail {
+            margin-top: 15px;
+            text-align: center;
+        }
+        .attached-image {
+            max-width: 100%;
+            max-height: 400px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        .attached-image:hover {
+            transform: scale(1.02);
+        }
+        .image-preview-detail {
+            margin-top: 15px;
+            text-align: center;
+        }
+        .no-comments {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            font-style: italic;
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1 th:text="${post.subject}"></h1>
+    
+    <div class="post-content">
+        <p th:text="${post.content}"></p>
+        <div th:if="${post.storedFilename}">
+            <strong>첨부파일: </strong>
+            <a th:href="@{/post/file/{id}(id=${post.id})}"
+               th:text="${post.originalFilename}">첨부파일</a>
+            <span th:if="${post.fileSize}" th:text="${' (' + post.fileSize + ' bytes)'}"></span>
+            
+            <!-- 이미지 파일만 미리보기 -->
+            <div th:if="${post.contentType != null and post.contentType.startsWith('image/')}" class="image-preview-detail">
+                <img th:src="@{/post/file/{id}(id=${post.id})}" 
+                     th:alt="${post.originalFilename}"
+                     class="attached-image" />
+            </div>
+        </div>
+        <div class="post-date" th:text="${#temporals.format(post.createDate, 'yyyy-MM-dd HH:mm')}"></div>
+        <div class="action-buttons">
+            <a th:href="@{/post/edit/{id}(id=${post.id})}" class="edit-link">수정</a>
+            <a th:href="@{/post/delete/{id}(id=${post.id})}" class="delete-link" onclick="return confirm('정말 삭제하시겠습니까?')">삭제</a>
+        </div>
+    </div>
+
+    <h2>댓글</h2>
+    
+    <!-- 댓글이 있는 경우 -->
+    <ul class="comment-list" th:if="${post.commentList != null and !post.commentList.isEmpty()}">
+        <li th:each="comment : ${post.commentList}" class="comment-item" th:data-comment-id="${comment.id}">
+            <div class="comment-content" th:text="${comment.content}"></div>
+            <div class="comment-date" th:text="${#temporals.format(comment.createDate, 'yyyy-MM-dd HH:mm')}"></div>
+            <div class="comment-actions">
+                <a href="#" class="comment-edit-link" th:data-comment-id="${comment.id}" th:data-comment-content="${comment.content}" onclick="showEditFormFromData(this)">수정</a>
+                <a th:href="@{/comment/delete/{id}(id=${comment.id})}" class="comment-delete-link"  th:data-comment-id="${comment.id}" onclick="return confirm('정말 삭제하시겠습니까?')">삭제</a>
+            </div>
+        </li>
+    </ul>
+    
+    <!-- 댓글이 없는 경우 -->
+    <div th:if="${post.commentList == null or post.commentList.isEmpty()}" class="no-comments">
+        <p>댓글이 없습니다.</p>
+    </div>
+
+    <div class="comment-form">
+        <h3>댓글 등록</h3>
+        <form th:action="@{/comment/create/{id}(id=${post.id})}" method="post">
+            <div class="form-group">
+                <label for="content">댓글 내용:</label>
+                <textarea name="content" id="content" required></textarea>
+            </div>
+            <button type="submit">댓글등록</button>
+            <a href="/post/list" class="back-link">목록</a>
+        </form>
+    </div>
+
+    <script>
+        function showEditFormFromData(element) {
+            const commentId = element.getAttribute('data-comment-id');
+            const content = element.getAttribute('data-comment-content');
+            showEditForm(commentId, content);
+        }
+
+        function showEditForm(commentId, content) {
+            const existingForm = document.getElementById('edit-form-' + commentId);
+            if (existingForm) {
+                existingForm.remove();
+                return;
+            }
+            
+            const editForm = document.createElement('div');
+            editForm.id = 'edit-form-' + commentId;
+            editForm.className = 'comment-edit-form';
+            editForm.innerHTML = `
+                <form action="/comment/edit/${commentId}" method="post">
+                    <textarea name="content" required>${content}</textarea>
+                    <button type="submit">수정완료</button>
+                    <button type="button" onclick="cancelEdit(${commentId})">취소</button>
+                </form>
+            `;
+            const commentItem = document.querySelector(`[data-comment-id="${commentId}"]`);
+            commentItem.appendChild(editForm);
+        }
+
+        function cancelEdit(commentId) {
+            const editForm = document.getElementById('edit-form-' + commentId);
+            if (editForm) {
+                editForm.remove();
+            }
+        }
+    </script>
+</body>
+</html>
